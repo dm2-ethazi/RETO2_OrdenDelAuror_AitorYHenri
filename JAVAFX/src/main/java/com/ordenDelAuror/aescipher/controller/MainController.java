@@ -10,11 +10,15 @@ import org.slf4j.LoggerFactory;
 
 
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
+import javafx.scene.AccessibleRole;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.concurrent.Task;
 
@@ -69,6 +73,30 @@ public class MainController {
     /** Botón que muestra el diálogo de información de la aplicación. */
     @FXML
     private Button infoButton;
+
+    /** Panel principal; se anuncia como región principal (landmark). */
+    @FXML
+    private VBox mainPanel;
+
+    /** Barra superior con el selector de idioma y la ayuda. */
+    @FXML
+    private HBox toolbar;
+
+    /** Etiqueta visible asociada al selector de idioma. */
+    @FXML
+    private Label languageLabel;
+
+    /** Etiqueta visible asociada al campo de contraseña. */
+    @FXML
+    private Label passwordLabel;
+
+    /** Título visible de la aplicación. */
+    @FXML
+    private Label titleLabel;
+
+    /** Adorno decorativo; se oculta a los lectores de pantalla. */
+    @FXML
+    private Label logoLabel;
 
     /**
      * Muestra el diálogo de información de la aplicación (atajo F1).
@@ -171,6 +199,104 @@ public class MainController {
                 new Tooltip(
                         LanguageManager.get(
                                 "tooltip.info")));
+
+        languageLabel.setText(
+                LanguageManager.get(
+                        "label.language"));
+
+        passwordLabel.setText(
+                LanguageManager.get(
+                        "label.password"));
+
+        applyAccessibility();
+    }
+
+    /**
+     * Aplica los nombres, ayudas y roles accesibles de la interfaz.
+     *
+     * <p>JavaFX no admite atributos ARIA. El equivalente a los <i>landmarks</i>
+     * (banner, navigation, main, region...) de la técnica ARIA11 es
+     * {@link AccessibleRole} junto con {@code accessibleText} y
+     * {@code accessibleHelp}: eso es lo que leen los lectores de pantalla del
+     * sistema. Cada zona de la ventana se marca así:</p>
+     *
+     * <ul>
+     *   <li>panel principal → {@code main}</li>
+     *   <li>barra superior → {@code toolbar}</li>
+     *   <li>título → cabecera de la ventana</li>
+     *   <li>botones y campos → nombre y descripción</li>
+     * </ul>
+     *
+     * <p>Se llama cada vez que cambia el idioma para que los textos accesibles
+     * se traduzcan igual que los visibles.</p>
+     */
+    private void applyAccessibility() {
+
+        String appName =
+                LanguageManager.get("app.title");
+
+        // Región principal (equivalente al landmark "main" de ARIA11).
+        mainPanel.setAccessibleRole(
+                AccessibleRole.PARENT);
+        mainPanel.setAccessibleText(
+                appName);
+
+        // Barra de herramientas (equivalente al landmark "toolbar").
+        toolbar.setAccessibleRole(
+                AccessibleRole.PARENT);
+        toolbar.setAccessibleText(
+                LanguageManager.get("a11y.toolbar"));
+
+        // El título es la cabecera de la ventana.
+        titleLabel.setAccessibleRole(
+                AccessibleRole.TEXT);
+        titleLabel.setAccessibleText(
+                appName);
+
+        // El glifo decorativo no se anuncia.
+        logoLabel.setAccessibleRole(
+                AccessibleRole.NODE);
+        logoLabel.setAccessibleText(
+                "");
+        logoLabel.setFocusTraversable(false);
+        logoLabel.setMouseTransparent(true);
+
+        // Botón de ayuda: su texto es un icono, así que necesita nombre.
+        infoButton.setAccessibleText(
+                LanguageManager.get("a11y.info"));
+        infoButton.setAccessibleHelp(
+                LanguageManager.get("tooltip.info"));
+
+        selectButton.setAccessibleText(
+                LanguageManager.get("button.select"));
+        selectButton.setAccessibleHelp(
+                LanguageManager.get("tooltip.select"));
+
+        encryptButton.setAccessibleText(
+                LanguageManager.get("button.encrypt"));
+        encryptButton.setAccessibleHelp(
+                LanguageManager.get("tooltip.encrypt"));
+
+        decryptButton.setAccessibleText(
+                LanguageManager.get("button.decrypt"));
+        decryptButton.setAccessibleHelp(
+                LanguageManager.get("tooltip.decrypt"));
+
+        languageComboBox.setAccessibleText(
+                LanguageManager.get("label.language"));
+        languageComboBox.setAccessibleHelp(
+                LanguageManager.get("tooltip.language"));
+
+        passwordField.setAccessibleText(
+                LanguageManager.get("label.password"));
+        passwordField.setAccessibleHelp(
+                LanguageManager.get("a11y.password_help"));
+
+        progressBar.setAccessibleText(
+                LanguageManager.get("a11y.progress"));
+
+        statusLabel.setAccessibleText(
+                statusLabel.getText());
     }
 
     /**
@@ -212,6 +338,28 @@ public class MainController {
 
             updateTexts();
         });
+
+        // Equivalente a una región "aria-live": se avisa al lector de
+        // pantalla cada vez que cambia el estado o el progreso.
+        statusLabel.textProperty()
+                .addListener((observable, oldText, newText) ->
+                        statusLabel.notifyAccessibleAttributeChanged(
+                                AccessibleAttribute.TEXT));
+
+        progressLabel.textProperty()
+                .addListener((observable, oldText, newText) ->
+                        progressLabel.notifyAccessibleAttributeChanged(
+                                AccessibleAttribute.TEXT));
+
+        progressBar.progressProperty()
+                .addListener((observable, oldProgress, newProgress) ->
+                        progressBar.setAccessibleText(
+                                LanguageManager.get("a11y.progress")
+                                        + ": "
+                                        + Math.round(
+                                                newProgress.doubleValue()
+                                                        * 100)
+                                        + "%"));
 
         updateTexts();
     }

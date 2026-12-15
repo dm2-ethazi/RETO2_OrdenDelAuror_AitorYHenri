@@ -5,30 +5,43 @@
 
 
 <?import javafx.scene.layout.HBox?>
-<VBox styleClass="main-panel"
+<VBox fx:id="mainPanel"
+      styleClass="main-panel"
       xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.ordenDelAuror.aescipher.controller.MainController"
       alignment="CENTER"
       spacing="15">
-    <HBox alignment="CENTER_RIGHT">
+    <HBox fx:id="toolbar"
+          alignment="CENTER_RIGHT"
+          spacing="8">
+
+        <Label
+                fx:id="languageLabel"
+                labelFor="$languageComboBox"
+                styleClass="field-label"/>
 
         <ComboBox
                 fx:id="languageComboBox"
                 prefWidth="150"
+                accessibleRole="COMBO_BOX"
                 styleClass="language-combo"/>
 
         <Button
                 fx:id="infoButton"
                 text="ℹ"
+                accessibleRole="BUTTON"
                 onAction="#showInfo"/>
 
     </HBox>
     <Label
+            fx:id="logoLabel"
             text="⚜"
             style="-fx-font-size: 40px; -fx-text-fill: #73552A;"/>
-    <Label text="Orden Del Auror"
-           styleClass="title-label"/>
+    <Label
+            fx:id="titleLabel"
+            text="Orden Del Auror"
+            styleClass="title-label"/>
 
     <Button
             fx:id="selectButton"
@@ -36,8 +49,14 @@
             styleClass="file-button"
             minWidth="150"/>
 
+    <Label
+            fx:id="passwordLabel"
+            labelFor="$passwordField"
+            styleClass="field-label"/>
+
     <PasswordField
             fx:id="passwordField"
+            accessibleRole="PASSWORD_FIELD"
             promptText="Contraseña"/>
 
     <Button
@@ -55,10 +74,16 @@
     <ProgressBar
             fx:id="progressBar"
             prefWidth="300"
+            accessibleRole="PROGRESS_INDICATOR"
             progress="0"/>
 
-    <Label fx:id="progressLabel"/>
+    <Label
+            fx:id="progressLabel"
+            accessibleRole="TEXT"/>
 
-    <Label fx:id="statusLabel"/>
+    <Label
+            fx:id="statusLabel"
+            accessibleRole="TEXT"
+            wrapText="true"/>
 
 </VBox>
