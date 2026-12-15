@@ -4,6 +4,10 @@
             #f8f3e8 0%,
             #efe4c8 100%);
     -fx-font-family: "Palatino Linotype";
+    -fx-font-size: 14px;
+    /* Color del anillo de foco: se ve bien sobre todos los fondos. */
+    -fx-focus-color: #243B73;
+    -fx-faint-focus-color: rgba(36, 59, 115, 0.25);
 }
 
 .main-panel {
@@ -29,6 +33,24 @@
     -fx-text-fill: #243B73;
 }
 
+/* Etiquetas visibles asociadas a los campos (Campo / Idioma) */
+
+.field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #243B73;
+    -fx-font-size: 14px;
+}
+
+/* Anillo de foco visible para usuarios de teclado (WCAG 2.4.7) */
+
+.password-field:focused,
+.text-field:focused,
+.combo-box:focused,
+.language-combo:focused {
+    -fx-border-color: #243B73;
+    -fx-border-width: 3;
+}
+
 .password-field,
 .text-field {
 
@@ -39,6 +61,11 @@
 
     -fx-background-radius: 8;
     -fx-border-radius: 8;
+
+    /* Texto de ayuda: contraste suficiente sobre el fondo del campo */
+    -fx-text-fill: #1B1B1B;
+    -fx-prompt-text-fill: #5B5B5B;
+    -fx-font-size: 14px;
 }
 
 /* ComboBox Idioma */
@@ -56,6 +83,11 @@
 
 .language-combo:focused {
     -fx-border-color: #243B73;
+    -fx-border-width: 3;
+}
+
+.language-combo .list-cell {
+    -fx-font-size: 14px;
 }
 
 .language-combo .list-cell {
@@ -110,6 +142,12 @@
 
 .button:hover {
     -fx-background-color: #8F6A35;
+}
+
+.button:focused {
+    -fx-border-color: #243B73;
+    -fx-border-width: 3;
+    -fx-border-insets: -2;
 }
 
 .encrypt-button {

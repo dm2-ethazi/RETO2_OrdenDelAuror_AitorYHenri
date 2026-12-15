@@ -36,6 +36,7 @@ Aplicación de escritorio desarrollada con **JavaFX** para cifrar y descifrar ar
 - **Atajos de teclado** para todas las acciones principales.
 - **Logging** con SLF4J + Logback (consola y ficheros, con rotación por tamaño).
 - **Ventana** con tamaño mínimo 500×500 y máximo 650×650.
+- **Accesible** con lector de pantalla y teclado (ver [Accesibilidad](#-accesibilidad)).
 
 ---
 
@@ -113,6 +114,31 @@ mvn clean javafx:run
 | `Ctrl + E`    | Cifrar archivo    |
 | `Ctrl + D`    | Descifrar archivo |
 | `F1`          | Mostrar información |
+
+---
+
+## ♿ Accesibilidad
+
+JavaFX no admite atributos ARIA. El equivalente de los *landmarks* de la
+técnica **ARIA11** (“Using ARIA landmarks to identify regions of a page”) se
+implementa con `AccessibleRole`, `accessibleText` y `accessibleHelp`, que es
+lo que leen los lectores de pantalla del sistema (Narrator, NVDA, Orca).
+
+| Elemento | Equivalente ARIA | Implementación |
+|----------|------------------|----------------|
+| Panel principal | `main` | `AccessibleRole.PARENT` + `accessibleText` |
+| Barra superior | `toolbar` | `AccessibleRole.PARENT` + `accessibleText` |
+| Título | cabecera | `AccessibleRole.TEXT` |
+| Glifo decorativo “⚜” | `aria-hidden` | `AccessibleRole.NODE`, sin texto |
+| Botón “ℹ” | `aria-label` | `accessibleText` (su texto visible es un icono) |
+| Campo de contraseña | `aria-labelledby` | `Label` con `labelFor` + `accessibleText` |
+| Desplegable de idioma | `aria-labelledby` | `Label` con `labelFor` + `accessibleText` |
+| Barra de progreso | `role=progressbar` | `AccessibleRole.PROGRESS_INDICATOR` + porcentaje en `accessibleText` |
+| Estado y progreso | `aria-live` | `notifyAccessibleAttributeChanged(TEXT)` |
+
+Además, los textos accesibles se traducen al cambiar de idioma y los controles
+muestran un anillo de foco visible (WCAG 2.4.7). Todos los textos mantienen un
+contraste mínimo de 4.5:1.
 
 ---
 
